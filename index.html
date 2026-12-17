@@ -80,7 +80,7 @@ nav button svg{display:block;margin:0 auto 2px}nav button.on{color:var(--acc)}
 .menu3{display:grid;gap:8px;margin-bottom:8px}.menu3 .btn{padding:13px}.sw2{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--bd)}.sw2 input{width:22px;height:22px;padding:0;flex:none}
 .sx.n{width:auto;padding:0 8px;border-radius:99px;font-size:11px;font-weight:600}
 .fl{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut)}.fl span{padding-left:4px}
-.tile .im[style*="#d"]{background-size:contain;background-repeat:no-repeat;background-color:#1b1f1a}.fgal{display:flex;gap:8px;overflow-x:auto;margin:0 0 12px}.fth{flex:none;width:64px;height:64px;border-radius:12px;background:var(--bd);cursor:pointer}
+.tile .im[style*="#d"]{background-size:contain;background-repeat:no-repeat;background-color:#1b1f1a}.b .ex{display:block;width:100%;margin-top:6px;border:1px dashed var(--acc);background:none;color:var(--acc);border-radius:10px;padding:5px 6px;font-size:12px;font-weight:600;cursor:pointer}.fgal{display:flex;gap:8px;overflow-x:auto;margin:0 0 12px}.fth{flex:none;width:64px;height:64px;border-radius:12px;background:var(--bd);cursor:pointer}
 #ov.fs{align-items:stretch;background:#000}#ov.fs .sh{background:#000;color:#fff;max-width:none;border-radius:0;padding:0;overflow:hidden}.fvw{display:flex;flex-direction:column;height:100%}
 .fvt{display:flex;justify-content:space-between;align-items:center;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 12px}.fvi{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;touch-action:pan-y}.fvi img{max-width:100%;max-height:100%;object-fit:contain}
 .fvb{display:flex;justify-content:space-between;padding:10px 20px calc(14px + env(safe-area-inset-bottom,0px))}.fvb button.dl{width:auto;border-radius:23px;padding:0 22px;font-size:16px;font-weight:600}.fvb button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:50%;width:46px;height:46px;font-size:28px;line-height:1}
@@ -404,6 +404,20 @@ fget('fidx',function(d){if(d&&d.animali){PHI=d;FAV=d.avvisi||[];fotoRefresh()}})
 Object.assign(DICT,{'Scarica':'Download','Scarico la foto\u2026':'Downloading photo\u2026','Foto scaricata':'Photo downloaded','Foto scaricata (qualit\u00e0 ridotta)':'Photo downloaded (reduced quality)','Foto non scaricata':'Photo not downloaded','Foto':'Photos','Aggiorna foto':'Refresh photos','Svuota foto salvate':'Clear saved photos','Controlli foto':'Photo checks','Nessuna foto trovata':'No photos found','Nessun problema trovato nelle foto.':'No problems found in the photos.','Foto salvate svuotate':'Saved photos cleared','Caricamento\u2026':'Loading\u2026','Precedente':'Previous','Successiva':'Next'});
 RX.push([/^Foto trovate: (\d+) per animali, (\d+) per specie$/,'Photos found: $1 for animals, $2 for species'],[/^Controlli foto \((\d+)\)$/,'Photo checks ($1)']);
 
+
+/* albero: 3 generazioni, poi "Altre generazioni" per espandere all'infinito */
+var TXP={};
+node=function(p,d,path,pk){path=path||{};if(!p)return '';
+ if(p.a){var a=p.a,ps='',np=Object.assign({},path),ex='',k=(pk||'')+'>'+a.cod;np[a.cod]=1;var f0=par(a,'m'),f1=par(a,'f');
+  if(f0&&f0.a&&np[f0.a.cod])f0=null;if(f1&&f1.a&&np[f1.a.cod])f1=null;
+  if(d>0||TXP[k]){var nd=d>0?d-1:2,f=node(f0,nd,np,k+'m'),m=node(f1,nd,np,k+'f');if(f||m)ps='<div class="ps">'+f+m+'</div>'}
+  else if((f0&&f0.a)||(f1&&f1.a))ex='<button class="ex" data-k="'+esc(k)+'" onclick="event.stopPropagation();txp(this.dataset.k)">Espandi \u25b8</button>';
+  return '<div class="n"><div class="b lk '+sexc(a)+'" data-c="'+a.cod+'" onclick="open_(this.dataset.c)"><span class="sw" style="background:'+sw(a)+'"></span><b>'+esc(a.cod)+'</b><i>'+esc(a.mo)+'</i>'+ex+'</div>'+ps+'</div>'}
+ var rg=regGet(p.code,p.w);if(rg)return '<div class="n"><div class="b lk '+(p.w==='m'?'M':'F')+'" data-c="'+esc(p.code)+'" data-w="'+p.w+'" onclick="showReg(this.dataset.c,this.dataset.w)"><b>Riprod. '+esc(p.code)+'</b><i>'+esc(rg.mo)+'</i></div></div>';
+ return '<div class="n"><div class="b stub '+(p.w==='m'?'M':'F')+'"><b>'+(p.code?'Riprod. '+esc(p.code):'Non registrato')+'</b><i>'+esc(p.name)+'</i></div></div>'};
+tree=function(a){var np={};np[a.cod]=1;var f=node(par(a,'m'),2,np,a.cod+'m'),m=node(par(a,'f'),2,np,a.cod+'f');return '<div class="tree"><div class="n"><div class="b '+sexc(a)+'"><span class="sw" style="background:'+sw(a)+'"></span><b>'+esc(a.cod)+'</b><i>'+esc(a.mo)+'</i></div>'+((f||m)?'<div class="ps">'+f+m+'</div>':'')+'</div></div>'};
+function txp(c){TXP[c]=1;var a=BY[S.cur],t=document.querySelector('.tree');if(!a||!t)return;var sl=t.scrollLeft,st=t.scrollTop;t.outerHTML=tree(a);var n=document.querySelector('.tree');if(n){n.scrollLeft=sl+150;n.scrollTop=st}}
+Object.assign(DICT,{'Espandi \u25b8':'Expand \u25b8'});
 build();render();initData();if(LANG==='en')trNode(document.body);
 if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 </script></body></html>
