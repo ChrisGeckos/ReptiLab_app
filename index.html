@@ -204,7 +204,7 @@ function sortSel(){return '<select aria-label="Ordina per" onchange="setSort(thi
 function setSort(v){SORT=v;try{localStorage.setItem(SORTK,v)}catch(e){}S.lim=100;list()}
 function sortR(r){var k=SORT,c=function(x,y){return x<y?-1:x>y?1:0},d=function(a){return a.ns||''},p=function(a){var m=a.cod.match(/^(\d+)([A-Z]*)(\d+)$/);return m?[+m[1],m[2],+m[3]]:[0,a.cod,0]};r=r.slice();
 if(k==='nd'||k==='na')r.sort(function(a,b){var x=d(a),y=d(b);if(!x&&y)return 1;if(x&&!y)return -1;return (k==='nd'?c(y,x):c(x,y))||c(a.cod,b.cod)});
-else if(k==='ca'||k==='cd')r.sort(function(a,b){var x=p(a),y=p(b),o=c(x[0],y[0])||c(x[1],y[1])||c(x[2],y[2]);return k==='ca'?o:-o});
+else if(k==='ca'||k==='cd')r.sort(function(a,b){var x=ck(a),y=ck(b),o=0;for(var i=0;i<5&&!o;i++)o=c(x[i],y[i]);if(!o)o=c(a.cod,b.cod);return k==='ca'?o:-o});
 else r.sort(function(a,b){return c(nrm(a.mo||''),nrm(b.mo||''))||c(a.cod,b.cod)});return r}
 function clr(h){var e=document.getElementById(h?'hq':'q');if(!e)return;e.value='';if(h)hs('');else qs('');e.focus()}
 function fbl(){var b=document.getElementById('fb'),p=document.getElementById('fp');if(!b||!p)return;var n=(S.y?1:0)+(S.st?1:0)+((S.sx||S.ts)?1:0)+(S.sp&&S.gen?1:0);b.textContent='Filtri'+(n?' ('+n+')':'')+(S.fo?' \u25B4':' \u25BE');p.style.display=S.fo?'grid':'none'}
@@ -328,6 +328,12 @@ function homeRes(q){q=nrm(q||'').trim();if(q.length<2)return [];var w=q.split(/\
 function rowHTML(a){return '<div class="it" data-c="'+esc(a.cod)+'" onclick="open_(this.dataset.c)"><span class="sw" style="background:'+sw(a)+'"></span><div class="bd"><div class="t"><b>'+esc(a.cod)+'</b>'+sg(a)+'<span class="tag '+(a.st?'no':'ok')+'">'+esc(stl(a))+'</span></div><div class="mo">'+esc(a.mo)+'</div><div class="sub"><i>'+esc(a.sp||'')+'</i></div><div class="sub">Nato il '+fd(a.na)+'</div></div></div>'}
 function hrUpd(){var e=document.getElementById('hr');if(!e)return;var r=homeRes(S.hq);if(!r.length){e.innerHTML='';return}e.innerHTML='<h2 style="margin:18px 0 6px">Animali ('+r.length+')</h2>'+r.slice(0,30).map(rowHTML).join('')+(r.length>30?'<button class="btn s" style="width:100%;margin-top:10px" onclick="showAllRes()">Mostra tutti i risultati ('+r.length+')</button>':'')}
 function showAllRes(){S.q=S.hq;S.y='';S.st='';S.sx='';S.ts='';S.sp='';S.gen=true;S.lim=100;go('list')}
+function ck(a){var s=String(a.cod).toUpperCase().trim(),m;
+if(m=/^(\d+)([A-Z]+)(\d+)$/.exec(s))return [3,'',+m[1],m[2],+m[3]];
+if(m=/^(\d+)(.*)$/.exec(s))return [0,'',+m[1],m[2],0];
+if(m=/^CM(\d+)(.*)$/.exec(s))return [1,'',+m[1],m[2],0];
+if(m=/^([A-Z]+)(\d+)(.*)$/.exec(s))return [2,m[1],+m[2],m[3],0];
+return [4,s,0,'',0]}
 build();render();initData();if(LANG==='en')trNode(document.body);
 if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 </script></body></html>
