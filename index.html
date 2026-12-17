@@ -80,7 +80,7 @@ nav button svg{display:block;margin:0 auto 2px}nav button.on{color:var(--acc)}
 .menu3{display:grid;gap:8px;margin-bottom:8px}.menu3 .btn{padding:13px}.sw2{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--bd)}.sw2 input{width:22px;height:22px;padding:0;flex:none}
 .sx.n{width:auto;padding:0 8px;border-radius:99px;font-size:11px;font-weight:600}
 .fl{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut)}.fl span{padding-left:4px}
-.fgal{display:flex;gap:8px;overflow-x:auto;margin:0 0 12px}.fth{flex:none;width:64px;height:64px;border-radius:12px;background:var(--bd);cursor:pointer}
+.tile .im[style*="#d"]{background-size:contain;background-repeat:no-repeat;background-color:#1b1f1a}.fgal{display:flex;gap:8px;overflow-x:auto;margin:0 0 12px}.fth{flex:none;width:64px;height:64px;border-radius:12px;background:var(--bd);cursor:pointer}
 #ov.fs{align-items:stretch;background:#000}#ov.fs .sh{background:#000;color:#fff;max-width:none;border-radius:0;padding:0;overflow:hidden}.fvw{display:flex;flex-direction:column;height:100%}
 .fvt{display:flex;justify-content:space-between;align-items:center;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 12px}.fvi{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;touch-action:pan-y}.fvi img{max-width:100%;max-height:100%;object-fit:contain}
 .fvb{display:flex;justify-content:space-between;padding:10px 20px calc(14px + env(safe-area-inset-bottom,0px))}.fvb button.dl{width:auto;border-radius:23px;padding:0 22px;font-size:16px;font-weight:600}.fvb button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:50%;width:46px;height:46px;font-size:28px;line-height:1}
@@ -379,7 +379,7 @@ function fotoScan(){var ph_=PHI.animali||{};if(!Object.keys(ph_).length)return;
 try{FIO=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){FIO.unobserve(e.target);want(e.target.dataset.fi,e.target.dataset.fd||'t');fpaint(e.target)}})},{rootMargin:'400px'})}catch(e){FIO=null}
 var FSCH=0;try{new MutationObserver(function(){if(FSCH)return;FSCH=requestAnimationFrame(function(){FSCH=0;fotoScan()})}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 /* foto di specie sulle tessere della home (la foto scelta a mano ha la precedenza) */
-var _ph0=ph;ph=function(k){if(k&&!(SP.ph&&SP.ph[k])){var id=(PHI.specie||{})[k];if(id){var u=FMEM[fkey(id,'m')];if(u)return u;want(id,'m')}}return _ph0(k)};
+var _ph0=ph;ph=function(k){if(k&&!(SP.ph&&SP.ph[k])){var id=(PHI.specie||{})[k];if(id){var u=FMEM[fkey(id,'m')];if(u)return u+'#d';want(id,'m')}}return _ph0(k)};
 /* visore a schermo intero */
 var FV={c:'',i:0};
 function fotoView(c,i){var l=(PHI.animali||{})[c];if(!l||!l.length)return;FV={c:c,i:i};sheet('<div class="fvw"><div class="fvt"><b>'+esc(c)+' <span id="fvn"></span></b><button class="btn s" onclick="closeSh()">Chiudi</button></div><div class="fvi" id="fvi"></div><div class="fvb"><button aria-label="Precedente" onclick="fvStep(-1)">\u2039</button><button class="dl" onclick="fvDown()">Scarica</button><button aria-label="Successiva" onclick="fvStep(1)">\u203a</button></div></div>');document.getElementById('ov').classList.add('fs');
