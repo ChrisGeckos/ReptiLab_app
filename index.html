@@ -464,7 +464,7 @@ async function expBuild(fmt){var a=BY[S.cur];if(!a)return null;
  var maxC=depth({a:a},0,{}),leaves=Math.pow(2,maxC),nodes=[];
  function walk(p,d,r0,sp,pa){if(!p)return null;var n={c:d,r:r0+sp/2,p:p,k:[]};nodes.push(n);if(p.a&&d<maxC&&!pa[p.a.cod]){var q=Object.assign({},pa),h=sp/2;q[p.a.cod]=1;[walk(par(p.a,'m'),d+1,r0,h,q),walk(par(p.a,'f'),d+1,r0+h,h,q)].forEach(function(x){if(x)n.k.push(x)})}return n}
  var root=walk({a:a},0,0,leaves,{});
- var BW=400,BH=150,GX=70,GY=20,RH=BH+GY,M=50,HD=130,W=M*2+(maxC+1)*BW+maxC*GX,FT=170,H=HD+M+leaves*RH-GY+FT,Z=1;
+ var BW=430,BH=205,GX=70,GY=20,RH=BH+GY,M=50,HD=150,W=M*2+(maxC+1)*BW+maxC*GX,FT=170,H=HD+M+leaves*RH-GY+FT,Z=1;
  // foto
  var need=[];nodes.forEach(function(n){if(n.p.a){var l=(PHI.animali||{})[n.p.a.cod];if(l&&l.length){n.id=l[0].i;need.push(n.id);want(n.id,'m')}}});
  var t0=Date.now();while(Date.now()-t0<6000&&need.some(function(id){return !FMEM[fkey(id,'m')]&&!FMEM[fkey(id,'t')]&&!FFAIL[fkey(id,'m')]}))await new Promise(function(r){setTimeout(r,120)});
@@ -472,7 +472,7 @@ async function expBuild(fmt){var a=BY[S.cur];if(!a)return null;
  var lg=await ldImg(LOGO_ALL);var cv=document.createElement('canvas');cv.width=W*Z;cv.height=H*Z;var c=cv.getContext('2d');c.scale(Z,Z);c.fillStyle='#fff';c.fillRect(0,0,W,H);
  var FF='Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif';c.textBaseline='alphabetic';
  c.fillStyle='#16241c';c.font='700 40px '+FF;c.fillText('Albero genealogico \u2014 '+a.cod,M,M+40);
- c.font='400 24px '+FF;c.fillStyle='#4b5a50';var sub=[a.mo,a.sp].filter(Boolean).join(' \u00b7 ');wrapT(c,sub,W-M*2-300,1).forEach(function(t){c.fillText(t,M,M+78)});
+ c.font='400 24px '+FF;c.fillStyle='#4b5a50';var sub=[a.mo,a.sp].filter(Boolean).join(' \u00b7 ');wrapT(c,sub,W-M*2-300,2).forEach(function(t,i){c.fillText(t,M,M+78+i*28)});
  c.textAlign='right';c.font='700 26px '+FF;c.fillStyle='#1f6f4a';c.fillText('ReptiLab',W-M,M+40);c.font='400 20px '+FF;c.fillStyle='#4b5a50';c.fillText(new Date().toLocaleDateString('it-IT'),W-M,M+72);c.textAlign='left';
  var lb=['','Genitori','Nonni','Bisnonni'];c.font='600 20px '+FF;c.fillStyle='#7a867d';for(var g=1;g<=maxC;g++)c.fillText(lb[g].toUpperCase(),M+g*(BW+GX),HD+M-24);
  function X(n){return M+n.c*(BW+GX)}function Y(n){return HD+M+n.r*RH-GY/2}
@@ -483,11 +483,11 @@ async function expBuild(fmt){var a=BY[S.cur];if(!a)return null;
   c.save();rr(x,y,BW,BH,16);c.fillStyle=stub?'#f6f7f5':'#fff';c.fill();if(stub)c.setLineDash([8,6]);c.lineWidth=2.5;c.strokeStyle=stub?'#b9c4bb':'#cfd8d1';c.stroke();c.restore();
   c.save();rr(x,y,BW,BH,16);c.clip();c.fillStyle=col;c.fillRect(x,y,10,BH);
   var tx=x+28;
-  if(an){var ph=BH-24;if(n.img){c.save();rr(x+22,y+12,ph,ph,12);c.clip();var iw=n.img.width,ih=n.img.height,sc=Math.max(ph/iw,ph/ih),dw=iw*sc,dh=ih*sc;c.drawImage(n.img,x+22+(ph-dw)/2,y+12+(ph-dh)/2,dw,dh);c.restore();tx=x+22+ph+16}}
+  if(an){var ph=150;if(n.img){c.save();rr(x+22,y+12,ph,ph,12);c.clip();var iw=n.img.width,ih=n.img.height,sc=Math.max(ph/iw,ph/ih),dw=iw*sc,dh=ih*sc;c.drawImage(n.img,x+22+(ph-dw)/2,y+12+(ph-dh)/2,dw,dh);c.restore();tx=x+22+ph+16}}
   c.fillStyle='#16241c';c.font='700 30px '+FF;var tt=an?an.cod:(p.code?'Riprod. '+p.code:'Non registrato');c.fillText(tt,tx,y+44);
   var sym=sx==='M'?'\u2642':sx==='F'?'\u2640':'';if(sym){var w0=c.measureText(tt).width;c.fillStyle=col;c.font='700 28px '+FF;c.fillText(sym,tx+w0+12,y+44)}
-  c.fillStyle='#3d4a41';c.font='400 21px '+FF;var mo=an?an.mo:(p.name||''),ml=wrapT(c,mo,x+BW-tx-14,an&&!n.img?3:3);ml.forEach(function(t,i){c.fillText(t,tx,y+76+i*26)});
-  if(an&&(an.na||'')){c.fillStyle='#7a867d';c.font='400 18px '+FF;c.fillText('Nato il '+fd(an.na),tx,y+BH-14)}
+  c.fillStyle='#3d4a41';var mo=an?an.mo:(p.name||''),tw=x+BW-tx-16,ml,sp=25,zs=[[20,25,4],[17,22,5],[15,19,6]];for(var zi=0;zi<zs.length;zi++){c.font='400 '+zs[zi][0]+'px '+FF;sp=zs[zi][1];if(wrapT(c,mo,tw,99).length<=zs[zi][2]||zi===zs.length-1){ml=wrapT(c,mo,tw,zs[zi][2]);break}}ml.forEach(function(t,i){c.fillText(t,tx,y+72+i*sp)});
+  if(an&&(an.na||'')){c.fillStyle='#7a867d';c.font='400 18px '+FF;c.fillText('Nato il '+fd(an.na),tx,y+BH-12)}
   c.restore()});
  if(lg){var lh=130,lw=lg.width*lh/lg.height;c.drawImage(lg,M,H-M/2-lh-10,lw,lh)}
  var nm='Albero_'+a.cod.replace(/[^A-Za-z0-9_-]/g,'');
