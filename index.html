@@ -421,8 +421,9 @@ tree=function(a){var np={};np[a.cod]=1;var f=node(par(a,'m'),2,np,a.cod+'m'),m=n
 function txp(c){TXP[c]=1;var a=BY[S.cur],t=document.querySelector('.tree');if(!a||!t)return;var sl=t.scrollLeft,st=t.scrollTop;t.outerHTML=tree(a);var n=document.querySelector('.tree');if(n){n.scrollLeft=sl+150;n.scrollTop=st}}
 Object.assign(DICT,{'Espandi \u25b8':'Expand \u25b8'});
 
+var APP_VER="V. 18/12/2026 01:33";
 /* impostazioni riorganizzate in sezioni */
-var SETO={asp:1};
+var SETO={};
 function acc(k,t,b){return '<details class="ac" data-k="'+k+'"'+(SETO[k]?' open':'')+' ontoggle="SETO[this.dataset.k]=this.open"><summary>'+t+'</summary><div class="acb">'+b+'</div></details>'}
 openSet=function(){var cs=getComputedStyle(document.documentElement),V={acc:'--acc',hi:'--hi',bg:'--bg',card:'--card'},md=[['auto','Automatico'],['light','Chiaro'],['dark','Scuro']],old=document.querySelector('#ov .sh'),sc=old?old.scrollTop:0;
 var asp='<div class="sub" style="margin:0 0 6px">Lingua</div><div class="seg">'+['it','en'].map(function(l){return '<button class="btn'+(LANG===l?'':' s')+'" data-l="'+l+'" onclick="setLang(this.dataset.l)">'+(l==='it'?'Italiano':'English')+'</button>'}).join('')+'</div>'
@@ -431,7 +432,7 @@ var asp='<div class="sub" style="margin:0 0 6px">Lingua</div><div class="seg">'+
 var drv='<div class="sub" style="margin:0 0 6px">Indirizzo dello script</div><input id="su" placeholder="Indirizzo dello script" value="'+esc(SRC.url)+'"><div class="sub" style="margin:10px 0 6px">Chiave</div><input id="sk" type="password" placeholder="Chiave" value="'+esc(SRC.key)+'"><div class="row w"><button class="btn" onclick="saveSrc()">Salva e collega</button></div><div class="sub" id="sst" style="margin-top:10px">'+esc(srcLine())+'</div>';
 var dat='<div class="row w" style="margin-top:0"><button class="btn s" onclick="checkUpdate(true)">Aggiorna ora</button><button class="btn s" onclick="showAvvisi()">Controlli dati ('+AVV.length+')</button></div><div class="sub" style="margin:14px 0 0">Modifiche fatte dall\u2019app</div><div class="sub" id="qst" style="margin-top:4px">'+esc(qLine()||'Nessuna modifica da inviare')+'</div><div class="row w"><button class="btn s" onclick="flushQueue(true)">Invia ora</button></div>';
 var fto='<div class="sub" id="fsx" style="margin:0 0 8px">'+esc(fotoLine())+'</div><div class="row w" style="margin-top:0"><button class="btn s" onclick="fotoIndex(true)">Aggiorna foto</button><button class="btn s" onclick="showFAvv()">Controlli foto ('+FAV.length+')</button></div><div class="row w"><button class="btn s" onclick="fotoClear()">Svuota foto salvate</button></div>';
-sheet('<div class="sth"><h2 style="margin:0">Impostazioni</h2><button class="btn" onclick="closeSh()">Chiudi</button></div>'+acc('asp','Aspetto',asp)+acc('drv','Collegamento a Drive',drv)+acc('dat','Dati',dat)+acc('fto','Foto',fto));
+sheet('<div class="sth"><h2 style="margin:0">Impostazioni</h2><button class="btn" onclick="closeSh()">Chiudi</button></div>'+acc('asp','Aspetto',asp)+acc('drv','Collegamento a Drive',drv)+acc('dat','Dati',dat)+acc('fto','Foto',fto)+'<div class="sub" style="text-align:center;margin:14px 0 2px">'+APP_VER+'</div>');
 var n=document.querySelector('#ov .sh');if(n&&sc)n.scrollTop=sc};
 Object.assign(DICT,{'Aspetto':'Appearance','Collegamento a Drive':'Drive connection','Salva e collega':'Save and connect','Indirizzo dello script':'Script address','Chiave':'Key','Modifiche fatte dall\u2019app':'Changes made in the app','Nessuna modifica da inviare':'No changes to send','Aggiorna ora':'Update now','Invia ora':'Send now'});
 
