@@ -234,6 +234,15 @@
     .label{border-color:#999}
   }
 
+  /* storico: una fascia per anno, prima colonna sempre visibile */
+  .hist .yband td{background:var(--acc);color:var(--onacc,#fff);font-family:var(--fd,var(--ff));font-size:19px;font-weight:800;padding:9px 12px;border:0}
+  .hist .yband span{position:sticky;left:12px}
+  .hist tr:not(.yband)>:first-child{position:sticky;left:0;z-index:1;background:var(--card);box-shadow:1px 0 0 var(--bd);min-width:118px}
+  .hist tr>th:first-child{background:color-mix(in srgb,var(--bd) 40%,var(--card))!important}
+  .hist .ytot td,.hist .ytot>:first-child{background:color-mix(in srgb,var(--acc) 12%,var(--card))!important;font-weight:700}
+  .hist .ytot .muted{font-weight:400}
+  .lossr{padding:10px 0;border-bottom:1px solid var(--bd)} .lossr .seg{display:flex;margin-top:6px} .lossr .seg button{flex:1;padding:9px 4px;color:var(--fg)}
+  .lossr .seg button.on{background:var(--bad);color:#fff} .lossr .seg button.on[data-v=""]{background:var(--acc);color:var(--onacc,#fff)}
   /* ===== Dentro ReptiLab (tasto Riproduzione) ===== */
   .emb .noemb{display:none!important}
   .emb header{position:static;padding:12px 14px 8px}
@@ -265,7 +274,7 @@
 /* ReptiLab - pagina del collaboratore.
    Vede deposizioni e nascite; ne aggiunge solo dopo la scansione di un QR; corregge solo il suo ultimo inserimento.
    Gli stessi limiti sono controllati anche dallo script di Google (Code.gs, funzioni col...). */
-const VERSION='V. 24/12/2026 11:19';
+const VERSION='V. 26/12/2026 10:48';
 const LS_SRC='reptilab_col_src', LS_D='reptilab_col_dati';
 const loadLS=(k,d)=>{ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } };
 const saveLS=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
@@ -274,7 +283,7 @@ const T={it:{title:'Deposizioni e nascite',tabD:'Deposizioni',tabN:'Nascite',sca
   searchD:'Cerca codice o genitore…',searchN:'Cerca codice, morph o genitore…',onlyInc:'Solo in incubazione',last:'Il tuo ultimo inserimento',fix:'Correggi',eggs:'Uova',fertile:'Fertili',slug:'Slug (non fertili)',born:'Nati',lostE:'Uova perse',exp:'Schiusa prevista',done:'Conclusa',
   none:'Niente da mostrare',ref:'Deposizione',newD:'Nuova deposizione',newN:'Nuova nascita',today:'oggi',late:'{n} gg di ritardo',inDays:'tra {n} gg',noData:'–',cancel:'Annulla',save:'Salva',saving:'Salvo…',saved:'Salvato',
   date:'Data di deposizione',hdate:'Data di nascita',code:'Codice',bcode:'Codice del nato',morph:'Morph',sex:'Sesso',sexU:'Non definito',M:'Maschio',F:'Femmina',notes:'Note',perEgg:'Temperatura di ogni uovo',egg:'Uovo',all:'Tutte {x}',days:'gg',
-  what:'Cosa vuoi registrare?',noOpen:'nessuna deposizione in incubazione',closedP:'Questa coppia è chiusa: non si possono aggiungere dati.',nf:'Codice non trovato: {c}',badQr:'Questo QR non è di una coppia o di una deposizione',full:'Tutte le uova fertili di questa deposizione sono già concluse',
+  errT:'Non si può registrare',noFree:'Questa coppia non ha deposizioni libere: gli animali sono già nati o le uova sono concluse.',okB:'Ho capito',choose:'Scegli TSM o TSF',newL:'Uovo perso',lossH:'Segna solo le uova perse. Le altre restano in incubazione.',lossFix:'Se un uovo è stato segnato per errore scegli Buono.',lossOk:'Buono',lossS:'Slug',lossM:'Embrione morto',lossNone:'Segna almeno un uovo perso',egg1:'Uovo',lastL:'uova perse',what:'Cosa vuoi registrare?',noOpen:'nessuna deposizione in incubazione',closedP:'Questa coppia è chiusa: non si possono aggiungere dati.',nf:'Codice non trovato: {c}',badQr:'Questo QR non è di una coppia o di una deposizione',full:'Tutte le uova fertili di questa deposizione sono già concluse',
   needEggs:'Indica quante uova',needTypes:'Scegli TSM o TSF per ogni uovo',needCode:'Scrivi il codice del nato',needDate:'Metti la data',dup:'Codice già usato',net:'Nessuna connessione: non è stato salvato. Riprova.',scanT:'Inquadra il QR',scanH:'Etichetta della coppia o della deposizione',cam:'Non riesco ad aprire la fotocamera: controlla il permesso',askLast:'Nuovo inserimento: quello precedente non si potrà più correggere.',ofM:'nati {a} di {b}'}};
 let settings={lang:'it',species:{}};
 const t=(k,v)=>{ let s=T.it[k]??k; if(v) for(const x in v) s=s.replace('{'+x+'}',v[x]); return s; };
@@ -406,6 +415,12 @@ function nextBirthCode(species, extraUsed){
 
 const clutchDone = c => c.conclusa==='1' || (num(c.fertili)>0 && birthsOfClutch(c.codice).length+failedOf(c)>=num(c.fertili)) || (String(c.uova??'')!=='' && num(c.uova)>0 && num(c.fertili)===0);
 const clutchOpen = c => c.conclusa!=='1' && num(c.fertili)>0 && birthsOfClutch(c.codice).length+failedOf(c) < num(c.fertili);
+const lossEggs = c => eggTypes(c).length? pendingTypes(c) : Array(Math.max(0,num(c.fertili)-failedOf(c)-birthsOfClutch(c.codice).length)).fill('');
+/** Disegna una riga per uovo con Buono / Slug / Embrione morto; res[i] = '' | 'S' | 'M'. */
+function lossRows(box,eggs,res){
+  box.innerHTML=eggs.map((ty,i)=>`<div class="lossr"><b>${t('egg1')} ${i+1}</b> ${ty?tsHtml(ty):''}<div class="seg">${[['','lossOk'],['S','lossS'],['M','lossM']].map(([v,k])=>`<button type="button" data-l="${i}" data-v="${v}" class="${(res[i]||'')===v?'on':''}">${t(k)}</button>`).join('')}</div></div>`).join('');
+  box.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{ res[+b.dataset.l]=b.dataset.v; lossRows(box,eggs,res); });
+}
 function stepper(id,v){
   return `<div class="stepper"><button type="button" class="stp" data-stp="${id}" data-d="-1" aria-label="−">−</button><input type="number" min="0" inputmode="numeric" id="${id}" value="${esc(v)}"><button type="button" class="stp" data-stp="${id}" data-d="1" aria-label="+">+</button></div>`;
 }
@@ -448,9 +463,9 @@ const lastRow=()=>ultimo&&(ultimo.tipo==='Nascite'?data.Nascite.find(n=>n.id===u
 function render(){ head();
   if(!src){ app.innerHTML=`<div class="empty" style="margin-top:24px"><p>${t(stato==='gone'?'gone':'noSrc')}</p><button class="btn big" id="acc">${t('scanAcc')}</button></div><div class="version">${VERSION}</div>`; app.querySelector('#acc').onclick=()=>openScanner(true); return; }
   const lr=lastRow(), dep=view==='dep';
-  app.innerHTML=(lr&&(ultimo.tipo==='Nascite')!==dep?`<div class="sectit" style="margin-top:8px">${t('last')}</div>${dep?cardD(lr,1):cardN(lr,1)}`:'')
+  app.innerHTML=(lr&&(ultimo.tipo==='Nascite')!==dep?`<div class="sectit" style="margin-top:8px">${t('last')}${ultimo.tipo==='Persa'?': '+t('lastL'):''}</div>${dep?cardD(lr,1):cardN(lr,1)}`:'')
     +`<input id="q" type="search" placeholder="${esc(t(dep?'searchD':'searchN'))}" value="${esc(q)}" style="margin:8px 0 10px">${dep?`<label class="row" style="margin:0 0 12px;color:var(--ink)"><input type="checkbox" id="inc" ${inc?'checked':''}> ${t('onlyInc')}</label>`:''}<div id="list"></div><div class="version">${VERSION}</div>`;
-  const f=app.querySelector('#fix'); if(f) f.onclick=()=>ultimo.tipo==='Nascite'?birthForm(clutchBy(lr.deposizione),'',lr):clutchForm(pairBy(lr.coppia),'',lr);
+  const f=app.querySelector('#fix'); if(f) f.onclick=()=>ultimo.tipo==='Persa'?lossForm(lr,'',null,ultimo.idx||[]):ultimo.tipo==='Nascite'?birthForm(clutchBy(lr.deposizione),'',lr):clutchForm(pairBy(lr.coppia),'',lr);
   const draw=()=>{ const k=normC(q), has=a=>!k||a.some(v=>normC(v).includes(k)); let l;
     if(dep) l=data.Deposizioni.filter(c=>{ const p=pairBy(c.coppia)||{}; return (!inc||clutchOpen(c))&&has([c.codice,c.coppia,p.maschio,p.femmina,p.morphMaschio,p.morphFemmina]); }).sort((a,b)=>(b.data||'').localeCompare(a.data||''));
     else l=data.Nascite.filter(n=>has([n.codiceNato,n.morph,n.padre,n.madre,n.deposizione,n.coppia])).sort((a,b)=>(b.dataSchiusa||'').localeCompare(a.dataSchiusa||''));
@@ -471,11 +486,22 @@ const pairHead=p=>`<div class="muted"><span class="code">${esc(p.codice)}</span>
 const warnLast=v=>!v&&lastRow()?`<div class="muted" style="margin-top:12px">${t('askLast')}</div>`:'';
 function onQR(txt){ const m=String(txt||'').match(/[#?&](cp|dep|nas)=([^&#\s]+)/); if(!m) return toast(t('badQr'));
   let code; try{ code=decodeURIComponent(m[2]); }catch(e){ return toast(t('badQr')); }
-  if(m[1]==='nas'){ const c=clutchBy(code), p=c&&pairBy(c.coppia); if(!p) return toast(t('nf',{c:code})); if(p.stato==='closed') return toast(t('closedP')); if(!clutchOpen(c)) return toast(t('full')); return birthForm(c,txt); }
-  const p=pairBy(code); if(!p) return toast(t('nf',{c:code})); if(p.stato==='closed') return toast(t('closedP'));
+  if(m[1]==='nas'){ const c=clutchBy(code), p=c&&pairBy(c.coppia); if(!p) return toast(t('nf',{c:code})); if(p.stato==='closed') return errBox(p,t('closedP')); if(!clutchOpen(c)) return errBox(p,c.codice+' · '+t('full'));
+    openDialog(`<h3>${t('what')}</h3>${pairHead(p)}<div style="margin-top:6px"><span class="code">${esc(c.codice)}</span> <span class="muted">· ${fmtD(c.data)}</span></div><div style="display:grid;gap:10px;margin-top:16px"><button type="button" class="btn big" id="aN">${t('newN')}</button><button type="button" class="btn ghost" id="aL">✕ ${t('newL')}</button></div>`);
+    form.querySelector('#aN').onclick=()=>birthForm(c,txt); form.querySelector('#aL').onclick=()=>lossForm(c,txt); return; }
+  const p=pairBy(code); if(!p) return toast(t('nf',{c:code})); if(p.stato==='closed') return errBox(p,t('closedP'));
   const op=clutchesOf(p.codice).filter(clutchOpen).sort((a,b)=>expHatchOf(a).localeCompare(expHatchOf(b)));
-  openDialog(`<h3>${t('what')}</h3>${pairHead(p)}<div style="display:grid;gap:10px;margin-top:16px"><button type="button" class="btn big" id="aD">${t('newD')}</button><button type="button" class="btn big" id="aN" ${op.length?'':'disabled'}>${t('newN')}${op.length?'':`<br><span style="font-weight:400;font-size:13px">${t('noOpen')}</span>`}</button></div>`);
-  form.querySelector('#aD').onclick=()=>clutchForm(p,txt); form.querySelector('#aN').onclick=()=>op.length&&birthForm(op[0],txt,null,op); }
+  openDialog(`<h3>${t('what')}</h3>${pairHead(p)}<div style="display:grid;gap:10px;margin-top:16px"><button type="button" class="btn big" id="aD">${t('newD')}</button><button type="button" class="btn big" id="aN">${t('newN')}${op.length?'':`<br><span style="font-weight:400;font-size:13px">${t('noOpen')}</span>`}</button><button type="button" class="btn ghost" id="aL">✕ ${t('newL')}</button></div>`);
+  form.querySelector('#aD').onclick=()=>clutchForm(p,txt); form.querySelector('#aN').onclick=()=>op.length?birthForm(op[0],txt,null,op):errBox(p,t('noFree')); form.querySelector('#aL').onclick=()=>op.length?lossForm(op[0],txt,op):errBox(p,t('noFree')); }
+function errBox(p,m){ openDialog(`<h3>⚠️ ${t('errT')}</h3><div class="note bad">${esc(m)}</div><div style="margin-top:10px">${pairHead(p)}</div>`); const b=form.querySelector('#fCancel'); b.textContent=t('okB'); b.className='btn'; }
+/** Uova perse. fix = posizioni delle uova dell'ultimo inserimento, se è una correzione. */
+function lossForm(c0,qr,list,fix){ let c=c0, eggs, res; const p=pairBy(c.coppia)||{}, op=uid();
+  const prep=()=>{ const ty=eggTypes(c); eggs=fix?fix.map(i=>ty[i]||''):lossEggs(c); res=fix?fix.map(i=>eggOutcomes(c)[i]||''):[]; };
+  openDialog(`<h3>${t(fix?'fix':'newL')}</h3>${pairHead(p)}<label>${t('ref')}</label>${list&&list.length>1?`<select id="fR">${list.map(x=>`<option value="${esc(x.codice)}">${esc(x.codice)} · ${fmtD(x.data)} · ${t('ofM',{a:birthsOfClutch(x.codice).length,b:num(x.fertili)})}</option>`).join('')}</select>`:`<div><span class="code">${esc(c.codice)}</span> <span class="muted">· ${fmtD(c.data)}</span></div>`}<div class="muted" style="margin-top:10px">${t(fix?'lossFix':'lossH')}</div><div id="lossB"></div>${warnLast(fix)}`,
+  async()=>{ if(!fix&&!res.some(Boolean)) throw new ErrS(t('lossNone'));
+    await send(fix?{action:'correggi',tipo:'Persa',id:c.codice,dati:{esiti:fix.map((_,i)=>res[i]||'')}}:{action:'persa',op,qr,dati:{deposizione:c.codice,perse:eggs.map((e,i)=>({tipo:e,esito:res[i]||''})).filter(x=>x.esito)}},'dep'); });
+  const box=form.querySelector('#lossB'), go=()=>{ prep(); lossRows(box,eggs,res); }; go();
+  const r=form.querySelector('#fR'); if(r) r.onchange=()=>{ c=clutchBy(r.value); go(); }; }
 const today=()=>todayISO();
 function clutchForm(p,qr,c){ const sp=incOptionsFor(p.specie), op=uid(), nb=c?birthsOfClutch(c.codice).length+failedOf(c):0; let eg=c?eggTypes(c):[]; const code=c?c.codice:nextClutchCode(p.codice);
   openDialog(`<h3>${t(c?'fix':'newD')}</h3>${pairHead(p)}<div class="grid2"><div><label>${t('code')}</label><div class="code" style="padding:8px 0">${esc(code)}</div></div><div><label>${t('date')}</label><input type="date" id="fD" max="${today()}" value="${esc(c?c.data:today())}"></div></div>
@@ -495,14 +521,14 @@ function clutchForm(p,qr,c){ const sp=incOptionsFor(p.specie), op=uid(), nb=c?bi
     $('fF').value=f; $('fI').value=i; draw(); };
   ['fU','fF','fI'].forEach(i=>$(i).addEventListener('input',calc)); $('fD').oninput=draw; bindSteppers(); draw(); }
 function birthForm(c0,qr,b,list){ let c=c0||{}; const p=pairBy(c.coppia)||{specie:b?.specie,codice:b?.coppia,maschio:b?.padre,morphMaschio:b?.morphPadre,femmina:b?.madre,morphFemmina:b?.morphMadre}, op=uid();
-  const sx=()=>{ const ty=eggTypes(c).length?[...new Set(pendingTypes(c,b?.id))]:null, cur=b?b.sesso:ty?.[0]||''; let o=ty&&ty.length?ty:['','M','F']; if(b) o=[...new Set([...o,'M','F',b.sesso])];
-    return o.map(x=>`<option value="${x}" ${x===cur?'selected':''}>${x==='TSM'?'TSM ♂':x==='TSF'?'TSF ♀':x?t(x):t('sexU')}</option>`).join(''); };
+  const sx=()=>{ const ty=eggTypes(c).length?[...new Set(pendingTypes(c,b?.id))]:null, cur=b?b.sesso:ty?.[0]||'', dual=incOptionsFor(p.specie).dual; let o=ty&&ty.length?ty:dual?['','TSM','TSF']:['','M','F']; if(b) o=[...new Set([...o,...(ty||dual?['TSM','TSF']:['M','F']),b.sesso])];
+    return o.map(x=>`<option value="${x}" ${x===cur?'selected':''}>${x==='TSM'?'TSM ♂':x==='TSF'?'TSF ♀':x?t(x):t(dual?'choose':'sexU')}</option>`).join(''); };
   const mo=[...new Set([...data.Nascite.map(n=>n.morph),...data.Coppie.flatMap(x=>[x.morphMaschio,x.morphFemmina])].filter(Boolean))];
   openDialog(`<h3>${t(b?'fix':'newN')}</h3>${pairHead(p)}<label>${t('ref')}</label>${list&&list.length>1?`<select id="fR">${list.map(x=>`<option value="${esc(x.codice)}">${esc(x.codice)} · ${fmtD(x.data)} · ${t('ofM',{a:birthsOfClutch(x.codice).length,b:num(x.fertili)})}</option>`).join('')}</select>`:`<div><span class="code">${esc(c.codice||b?.deposizione)}</span> <span class="muted">· ${fmtD(c.data)} · ${t('ofM',{a:birthsOfClutch(c.codice).length,b:num(c.fertili)})}</span></div>`}
     <label>${t('bcode')}</label><input id="fC" autocomplete="off" autocapitalize="characters" value="${esc(b?b.codiceNato:nextBirthCode(p.specie))}" style="font-weight:700">
     <div class="grid2"><div><label>${t('hdate')}</label><input type="date" id="fD" max="${today()}" value="${esc(b?b.dataSchiusa:today())}"></div><div><label>${t('sex')}</label><select id="fS">${sx()}</select></div></div>
     <label>${t('morph')}</label><input id="fM" list="mL" autocomplete="off" value="${esc(b?.morph)}"><datalist id="mL">${mo.map(m=>`<option value="${esc(m)}">`).join('')}</datalist><label>${t('notes')}</label><textarea id="fO">${esc(b?.note)}</textarea>${warnLast(b)}`,
-  async()=>{ const k=val('fC').toUpperCase(); if(!k) throw new ErrS(t('needCode')); if(!val('fD')) throw new ErrS(t('needDate'));
+  async()=>{ const k=val('fC').toUpperCase(); if(!k) throw new ErrS(t('needCode')); if(!val('fD')) throw new ErrS(t('needDate')); if(!b&&!val('fS')&&incOptionsFor(p.specie).dual) throw new ErrS(t('choose'));
     if(normC(k)!==normC(b?.codiceNato)&&(data.Nascite.some(n=>normC(n.codiceNato)===normC(k))||animals.some(a=>normC(a.codice)===normC(k)))) throw new ErrS(t('dup'));
     const d={deposizione:c.codice,codiceNato:k,dataSchiusa:val('fD'),sesso:val('fS'),morph:val('fM'),note:val('fO')};
     await send(b?{action:'correggi',tipo:'Nascite',id:b.id,dati:d}:{action:'nuovaNas',op,qr,dati:d},'nas'); });
